@@ -8,6 +8,10 @@
 
 ## 1. What Agent Bridge is
 
+For Geometry Nodes work, Agent Bridge points agents to the canonical protocol:
+`/Users/joebowers/Library/Mobile Documents/iCloud~md~obsidian/Documents/Vault_001/Agent/Blender Geometry Nodes Instructions.md`.
+That document owns the naming, annotation, and iterative-learning rules.
+
 Replaces the single, fought-over Blender MCP port with a broker that routes an agent's Blender calls to the **live Blender instance named by its `.blend` filename**. Sticky per session, switchable mid-conversation via a `use_instance` tool. Any number of agents ↔ any number of Blenders; no hogging port 9876, no manual disconnect, no stale-port breakage on restart.
 
 **One-liner:** `use_instance("resin")` points this agent session at the Blender editing `resin.blend`; every Blender call goes there until you switch.

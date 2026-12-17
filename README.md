@@ -13,6 +13,25 @@ This solves a real multi-instance problem: when several Blenders are running
 at once, plain `blender-mcp` has no way to distinguish them. Agent Bridge adds
 that layer without forking or patching blmcp itself.
 
+## Direction and command ownership
+
+Agent Bridge is evolving into the development and control plane for named live
+creative-application sessions, beginning with Blender. Blender's native CLI
+continues to own new-process and durable-file/package execution; SOLVET owns
+durable product identity, release, and publication consequences.
+
+- [CLI roles: Blender, Agent Bridge, and SOLVET](docs/architecture/CLI_ROLES.md)
+- [Agent Bridge CLI v0 shape](docs/architecture/AGENT_BRIDGE_CLI_V0.md)
+- [Blender 5.2 VSE and nodes working reference](agent_bridge/references/BLENDER_5_2_VSE_AND_NODES.md)
+
+The initial CLI v0 contract is implemented. Node writes, supervised restarts,
+extension reinstall, workflow execution, and non-Blender adapters remain
+explicitly deferred.
+
+For Geometry Nodes work, the canonical local agent protocol is maintained in
+`/Users/joebowers/Library/Mobile Documents/iCloud~md~obsidian/Documents/Vault_001/Agent/Blender Geometry Nodes Instructions.md`.
+It governs node naming, frame-based annotation, and durable learning updates.
+
 ## Install
 
 Agent Bridge is a standalone repo (not a subdirectory of another project).
@@ -33,13 +52,36 @@ to a specific git commit in `pyproject.toml` (see Maintenance below), not a
 released version, so no separate blmcp install step is needed.
 
 Installing produces an `agent-bridge` console script (entry point
-`agent_bridge.bridge_server:main`). Confirm it resolved:
+`agent_bridge.cli:main`). Calling it with no arguments preserves the original
+MCP stdio server behavior. Confirm it resolved:
 
 ```bash
 which agent-bridge          # uv tool install
 # or, for a local venv:
 ls .venv/bin/agent-bridge
 ```
+
+Inspect the CLI without starting the MCP server:
+
+```bash
+agent-bridge --help
+agent-bridge adapters
+agent-bridge instances --json
+agent-bridge doctor --json
+```
+
+### MCP SDK compatibility
+
+Agent Bridge currently supports MCP Python SDK 1.x and directly constrains it
+to `mcp>=1.29,<2`. This is intentional: the pinned `blender-mcp` source still
+imports the SDK 1.x `FastMCP` API, while an unconstrained fresh installation
+can otherwise select MCP 2.x and fail before the server starts.
+
+SDK-specific Agent Bridge construction lives in `agent_bridge/mcp_compat.py`.
+Do not remove the `<2` bound or add scattered 1.x/2.x fallbacks. Migrate that
+boundary only together with a compatible `blender-mcp` pin and successful
+tool-registration, stdio handshake, representative tool-return, live routing,
+and reconnection tests.
 
 ## Use
 
@@ -49,10 +91,10 @@ ls .venv/bin/agent-bridge
    Agent > Agent Bridge** to inspect its status, manually restart it, or click
    **Stop Serving** to unregister and pause auto-serve for that Blender session.
 
-2. **Point Claude Code's `blender` MCP server at Agent Bridge instead of
-   blender-mcp.** In `~/.claude.json`, find the `blender` MCP server entry
-   and change its `command` to the `agent-bridge` executable path (the one
-   printed by `which agent-bridge`, or your venv's `.venv/bin/agent-bridge`):
+2. **Point your MCP-capable coding agent's `blender` server at Agent Bridge
+   instead of blender-mcp.** In that client's MCP configuration, change the
+   server command to the `agent-bridge` executable path (the one printed by
+   `which agent-bridge`, or your venv's `.venv/bin/agent-bridge`):
 
    ```jsonc
    {
@@ -65,7 +107,8 @@ ls .venv/bin/agent-bridge
    }
    ```
 
-   Restart Claude Code (or reconnect the MCP server) after editing.
+   Restart or reconnect the client's MCP server after editing. Configuration
+   file locations vary by client; Agent Bridge itself is client-agnostic.
 
 3. **In chat:**
    - `list_instances` — list the live Blenders currently registered (stem,

@@ -13,7 +13,7 @@ resolution through Agent Bridge's own Resolver. That only works as long as:
     a register(mcp) callable, using the same *_toolcode / _template_* skip
     filters main()/build_server() apply,
   - blmcp/data/prompts.yml keeps existing with an 'initial_instructions' key,
-  - build_server() keeps assembling a FastMCP that carries both blmcp's tools
+  - build_server() keeps assembling an MCP server that carries both blmcp's tools
     and Agent Bridge's own use_instance/list_instances.
 
 This suite is the regression gate for any blmcp pin (SHA) bump in
@@ -113,12 +113,12 @@ def test_every_discovered_module_register_is_callable():
 
 
 def test_every_discovered_module_register_accepts_a_mcp_instance():
-    """Cheap enough to actually call: build one FastMCP and register every
+    """Cheap enough to actually call: build one MCP server and register every
     discovered module onto it, proving register(mcp) really has that shape
     (rather than just being *a* callable) — no server is run."""
-    from mcp.server.fastmcp import FastMCP
+    from agent_bridge.mcp_compat import new_server
 
-    mcp = FastMCP("coupling-smoke-probe")
+    mcp = new_server("coupling-smoke-probe", instructions="probe")
     for mod in _discovered_register_modules():
         mod.register(mcp)
 
@@ -140,7 +140,7 @@ def test_prompts_yml_has_initial_instructions():
 
 def test_build_server_assembles_expected_tool_set():
     """build_server() (main()'s assembly logic, minus mcp.run) must yield a
-    FastMCP named 'agent-bridge' whose tool set includes both a blmcp tool
+    server named 'agent-bridge' whose tool set includes both a blmcp tool
     and Agent Bridge's own bridge tools."""
     from blmcp.tools_helpers import connection
     import agent_bridge.bridge_server as bridge_server

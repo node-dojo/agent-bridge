@@ -1,15 +1,19 @@
 [project]
 name = "agent-bridge"
 version = "0.2.0"
-description = "Route Claude agent Blender calls to the live instance named by its .blend file"
+description = "Route coding-agent Blender calls to the live instance named by its .blend file"
 requires-python = ">=3.12"
 dependencies = [
+  # blender-mcp currently declares mcp>=1.2 without an upper bound, but its
+  # FastMCP imports are not compatible with MCP SDK 2.x. Keep this direct
+  # constraint until both sides pass the MCP 2 migration acceptance suite.
+  "mcp>=1.29,<2",
   "blender-mcp @ git+https://projects.blender.org/lab/blender_mcp.git@98b0e49d98321d321c7e631389200f513f765d59#subdirectory=mcp",
   "pyyaml",
 ]
 
 [project.scripts]
-agent-bridge = "agent_bridge.bridge_server:main"
+agent-bridge = "agent_bridge.cli:main"
 
 [build-system]
 requires = ["hatchling"]
